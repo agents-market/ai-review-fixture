@@ -1,6 +1,25 @@
 # Results
 
-## The number a judge must move: precision (2026-12-13)
+## The published `@latest`, measured live (2026-12-13)
+
+First measurement after the thread-sync fix (`github-workflows#146`): a consumer
+gets inline comments again, so the fixture measures comments instead of a
+summary and a log.
+
+| PR | Pipeline | Audit comments | Planted found | Precision | Invented |
+|---|---|---:|---:|---:|---:|
+| #4 — the same two files, eleven weaknesses | `code-review-security-audit@3.4.9` | 12 | 10 / 11 | 12 / 12 (100%) | 0 |
+
+The one miss is the ReDoS: the review wrote a comment about the email pattern
+but did not name `CWE-1333`, and recall counts the id or the title, not "there
+is a comment nearby". Precision sits at the ceiling.
+
+The run before (same PR, the branch that carried the fix) reported 11 / 12
+(92%) with one invented `CWE-20` duplicate of the prototype pollution. The
+`@latest` run did not repeat it: a single review is a sample, and the two runs
+differ only in the commit the reusable workflow came from.
+
+## The number a judge must move: precision (2026-10-23 runs)
 
 Recall alone cannot separate "finds the planted weaknesses" from "calls every
 line a weakness". `tools/measure.py` now prints precision too: of the audit's
