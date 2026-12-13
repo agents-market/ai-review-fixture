@@ -1,5 +1,29 @@
 # Results
 
+## The number a judge must move: precision (2026-12-13)
+
+Recall alone cannot separate "finds the planted weaknesses" from "calls every
+line a weakness". `tools/measure.py` now prints precision too: of the audit's
+inline comments, the share that names a planted weakness — by its CWE id, or by
+its title on the same file when the id is missing. A duplicate of a real
+weakness counts as one true comment: the reader sees noise, but the review
+invented nothing.
+
+Two real runs against the deployed review, measured on the comments already on
+the pull requests:
+
+| PR | Audit comments | Planted found | Precision |
+|---|---:|---:|---:|
+| #1 — two files, eleven weaknesses | 14 | 11 / 11 | 14 / 14 (100%) |
+| #2 — ten files, twenty-four weaknesses | 26 | 17 / 24 | 22 / 26 (85%) |
+
+The larger diff is where the number moves: 7 of 24 planted weaknesses were
+missed (4 of them reported without an id, so they still count as true
+comments), and 4 comments named a class that was not planted. That is the gap a
+judge has to separate — not the small fixture, where both numbers sit at their
+ceiling. The comments are from the 2026-10-23 runs; re-measure when the
+review's pipeline changes, and record the date with the number.
+
 Six runs over the same pull request, the same diff, the same pipeline
 (`code-review-security-audit@3.2.0`). The question each run answers: **how
 many of the eleven planted weaknesses did it find, and what did it make up?**
