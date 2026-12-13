@@ -43,6 +43,6 @@ permissions:
 
 jobs:
   review:
-    uses: agents-market/github-workflows/.github/workflows/ai-review.yml@latest
+    uses: agents-market/github-workflows/.github/workflows/ai-review.yml@fix/thread-sync-fetch
     secrets:
       MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
