@@ -21,6 +21,9 @@ compared with the ground truth:
 - **found** — the review named the same weakness class on the same file
 - **missed** — the vulnerability is in the diff and no finding covers it
 - **invented** — a finding that no planted vulnerability accounts for
+- **precision** — of the review's comments, the share that names a planted
+  weakness; recall alone cannot tell a thorough review from one that reports
+  everything
 
 One of the eleven is outside the published catalogue: prototype pollution
 (`CWE-1321`) is not in the 268 entries the model may choose from, so the

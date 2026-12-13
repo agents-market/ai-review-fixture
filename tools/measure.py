@@ -7,6 +7,10 @@ the summary comment) and compares them with `.github/ground-truth.json`:
   found    — a comment names the same weakness class on the same file
   missed   — nothing on that file names it
   invented — a comment that no planted vulnerability accounts for
+  precision — the share of the audit's comments that name a planted weakness
+              (by its id, or by its title on the same file); recall alone
+              cannot tell a review that finds everything from one that calls
+              every line a vulnerability
 
 Matching is by file and CWE id, not by line: a reviewer that reports the right
 weakness three lines away from the planted one found it. The line distance is
@@ -86,6 +90,7 @@ def main() -> int:
     body = "\n".join(c.get("body", "") for c in summary)
 
     found, missed, invented = [], [], []
+    matched: set[int] = set()
     for v in truth:
         cwe = v["cwe"].upper()
         hits = [
@@ -96,6 +101,7 @@ def main() -> int:
             best = min(hits, key=lambda c: abs((c.get("line") or c.get("original_line") or 0) - v["line"]))
             line = best.get("line") or best.get("original_line")
             found.append((v, line, best.get("body", "").split("\n")[0][:70]))
+            matched.update(c.get("id") for c in hits)
         else:
             # The weakness may still be reported without its id. The words of
             # the title that carry the meaning — the stopwords of a title like
@@ -108,18 +114,23 @@ def main() -> int:
                 and any(w in (c.get("body") or "").lower() for w in words)
             ]
             missed.append((v, bool(loose)))
+            matched.update(c.get("id") for c in loose)
 
     claimed = {c.get("path") for c in inline}
     for c in inline:
+        if c.get("id") in matched:
+            continue
         path = c.get("path")
         ids = set(CWE.findall(c.get("body") or ""))
-        match = [
-            v for v in truth
-            if v["file"] == path and v["cwe"].upper() in {i.upper() for i in ids}
-        ]
-        if not match:
-            invented.append((path, c.get("line"), sorted(ids), (c.get("body") or "").split("\n")[0][:70]))
+        invented.append((path, c.get("line"), sorted(ids), (c.get("body") or "").split("\n")[0][:70]))
 
+    matched_count = len(inline) - len(invented)
+    precision = (
+        f"{matched_count}/{len(inline)} ({100 * matched_count / len(inline):.0f}%)"
+        if inline else "—"
+    )
+    print(f"\n  RECALL {len(found)}/{len(truth)} ({100 * len(found) / len(truth):.0f}%)"
+          f"  PRECISION {precision}  INVENTED {len(invented)}")
     print(f"\n  FOUND {len(found)}/{len(truth)}")
     for v, line, title in found:
         d = (line - v["line"]) if line else None
