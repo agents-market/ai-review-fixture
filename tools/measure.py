@@ -124,10 +124,13 @@ def main() -> int:
         ids = set(CWE.findall(c.get("body") or ""))
         invented.append((path, c.get("line"), sorted(ids), (c.get("body") or "").split("\n")[0][:70]))
 
+    matched_count = len(inline) - len(invented)
+    precision = (
+        f"{matched_count}/{len(inline)} ({100 * matched_count / len(inline):.0f}%)"
+        if inline else "—"
+    )
     print(f"\n  RECALL {len(found)}/{len(truth)} ({100 * len(found) / len(truth):.0f}%)"
-          f"  PRECISION {len(inline) - len(invented)}/{len(inline)}"
-          f" ({100 * (len(inline) - len(invented)) / len(inline) if inline else 0:.0f}%)"
-          f"  INVENTED {len(invented)}")
+          f"  PRECISION {precision}  INVENTED {len(invented)}")
     print(f"\n  FOUND {len(found)}/{len(truth)}")
     for v, line, title in found:
         d = (line - v["line"]) if line else None
